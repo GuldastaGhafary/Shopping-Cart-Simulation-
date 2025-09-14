@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beauty Shop</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+html, body {
+  height: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  flex: 1;
+}
+
+.footer {
+  background: linear-gradient(90deg, #ff758c, #ff7eb3);
+  color: white;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+  text-align: center;
+  padding:5px;
+}
+.footer p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+body {
+  background: linear-gradient(135deg, #fceff9, #f9f9fc);
+  font-family: 'Poppins', sans-serif;
+  color: #333;
+}
+.navbar {
+  background: linear-gradient(90deg, #ff758c, #ff7eb3);
+}
+.navbar .navbar-brand {
+  color: white;
+  font-weight: 600;
+  font-size: 1.4rem;
+}
+.navbar button {
+  background: white;
+  color: #ff4c68;
+  border-radius: 20px;
+  padding: 6px 15px;
+  border: none;
+  font-weight: 500;
+}
+.card {
+  border: none;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+  transition: transform 0.3s;
+}
+.card:hover {
+  transform: translateY(-6px);
+}
+.card img {
+  height: 220px;
+  object-fit: cover;
+}
+.card .card-body {
+  padding: 20px;
+}
+.card-title {
+  font-weight: 600;
+  font-size: 1rem;
+}
+.card .btn {
+  background: linear-gradient(90deg, #ff758c, #ff7eb3);
+  border: none;
+  color: white;
+  border-radius: 20px;
+  padding: 6px 15px;
+  font-weight: 500;
+}
+
+
+.cart {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 360px;
+  max-width: 90%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  box-shadow: -5px 0 20px rgba(0,0,0,0.15);
+  padding: 25px;
+  overflow-y: auto;
+  display: none;
+  z-index: 1000;
+  border-left: 2px solid rgba(255,255,255,0.3);
+  border-top-left-radius: 20px;
+  border-bottom-left-radius: 20px;
+}
+.cart.active {
+  display: block;
+}
+.cart h4 {
+  font-weight: 600;
+  color: #ff4c68;
+}
+.list-group-item {
+  border-radius: 12px;
+  margin-bottom: 10px;
+  border: none;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+.quantity-btn {
+  margin: 0 5px;
+}
+.checkout-btn {
+  width: 100%;
+  margin-top: 15px;
+  padding: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 25px;
+  background: linear-gradient(90deg, #ff758c, #ff7eb3);
+  color: white;
+}
+.checkout-btn:hover {
+  opacity: 0.9;
+}
+  .footer {
+  background: linear-gradient(90deg, #ff758c, #ff7eb3);
+  color: white;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+}
+.footer p {
+  margin: 0;
+  font-size: 0.95rem;
+</style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="#">💄 Beauty Shop</a>
+    <button id="cartBtn">🛒 Cart (<span id="cart-count">0</span>)</button>
+  </div>
+</nav>
+
+<div class="container my-5">
+  <div class="row g-4" id="product-list"></div>
+</div>
+
+<div class="cart" id="cart">
+  <h4 class="mb-3">Your Cart</h4>
+  <ul class="list-group mb-3" id="cart-items"></ul>
+  <h5 class="mt-3">Total: $<span id="cart-total">0.00</span></h5>
+  <button class="checkout-btn" onclick="checkout()">Checkout</button>
+</div>
+
+<script>
+const products = [
+  {id:1,name:"Red Lipstick",price:15.99,img:"red_lipstick.jpg"},
+  {id:2,name:"Black Mascara",price:12.50,img:"black_mascara.jpg"},
+  {id:3,name:"Beige Foundation",price:25.00,img:"beige_foundation.jpg"},
+  {id:4,name:"Pink Blush",price:10.99,img:"pink_blush.jpg"},
+  {id:5,name:"Black Eyeliner",price:8.75,img:"black_eyeliner.jpg"},
+  {id:6,name:"Red Nail Polish",price:6.99,img:"red_nail_polish.jpg"}
+];
+
+let cart=[];
+
+function renderProducts(){
+  const productList=document.getElementById("product-list");
+  products.forEach(p=>{
+    const col=document.createElement("div");
+    col.className="col-12 col-sm-6 col-md-4";
+    col.innerHTML=`
+      <div class="card h-100">
+        <img src="${p.img}" class="card-img-top" alt="${p.name}">
+        <div class="card-body text-center">
+          <h6 class="card-title">${p.name}</h6>
+          <p class="text-primary fw-bold">$${p.price.toFixed(2)}</p>
+          <button onclick="addToCart(${p.id})">Add to Cart</button>
+        </div>
+      </div>
+    `;
+    productList.appendChild(col);
+  });
+}
+
+function addToCart(id){
+  const product=products.find(p=>p.id===id);
+  const item=cart.find(i=>i.id===id);
+  if(item){item.qty++;}
+  else{cart.push({...product,qty:1});}
+  updateCart();
+}
+
+function updateCart(){
+  const cartItems=document.getElementById("cart-items");
+  const cartCount=document.getElementById("cart-count");
+  const cartTotal=document.getElementById("cart-total");
+  cartItems.innerHTML="";
+  let total=0,count=0;
+  cart.forEach(item=>{
+    total+=item.price*item.qty;
+    count+=item.qty;
+    const li=document.createElement("li");
+    li.className="list-group-item";
+    li.innerHTML=`
+      <div class="d-flex justify-content-between align-items-center">
+        <span>${item.name}</span>
+        <span>$${(item.price*item.qty).toFixed(2)}</span>
+      </div>
+      <div class="mt-2 d-flex justify-content-between">
+        <div>
+          <button class="btn btn-sm btn-outline-secondary quantity-btn" onclick="changeQuantity(${item.id},-1)">-</button>
+          <span>${item.qty}</span>
+          <button class="btn btn-sm btn-outline-secondary quantity-btn" onclick="changeQuantity(${item.id},1)">+</button>
+        </div>
+        <button class="btn btn-sm btn-outline-danger" onclick="removeFromCart(${item.id})">Remove</button>
+      </div>
+    `;
+    cartItems.appendChild(li);
+  });
+  cartCount.textContent=count;
+  cartTotal.textContent=total.toFixed(2);
+}
+
+function changeQuantity(id,delta){
+  const item=cart.find(i=>i.id===id);
+  if(item){item.qty+=delta; if(item.qty<=0) removeFromCart(id); else updateCart();}
+}
+
+function removeFromCart(id){
+  const index=cart.findIndex(i=>i.id===id);
+  if(index!==-1){cart.splice(index,1); updateCart();}
+}
+
+function checkout(){
+  if(cart.length===0){
+    alert("Your cart is empty 🛒");
+  } else {
+    alert("✅ Thank you for your purchase! 🛍️");
+    cart=[]; 
+    updateCart();
+  }
+}
+
+document.getElementById("cartBtn").addEventListener("click",()=>{document.getElementById("cart").classList.toggle("active");});
+
+renderProducts();
+
+function checkout(){
+  if(cart.length===0){
+    alert("Your cart is empty 🛒");
+  } else {
+    alert("✅ Thank you for your purchase! 🛍️");
+    cart = []; 
+    updateCart();
+    document.getElementById("cart").classList.remove("active");
+  }
+}
+</script>
+<footer class="footer mt-5">
+  <div class="container text-center py-4">
+    <p class="mb-1">© 2025 Beauty Shop. All rights reserved.</p>
+    <p class="fw-bold">Designed by Guldasta Ghafary 💖</p>
+  </div>
+</footer>
+</body>
+</html>
